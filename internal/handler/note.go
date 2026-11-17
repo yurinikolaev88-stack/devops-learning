@@ -29,8 +29,6 @@ func (h *NoteHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /notes/{id}", h.Delete)   // Привязываем метод Delete к DELETE-запросу с {id}
 }
 
-
-
 // List получает список всех заметок
 func (h *NoteHandler) List(w http.ResponseWriter, r *http.Request) {
 	notes, err := h.serv.GetAll() // Вызываем метод сервиса для получения всех заметок из репозитория
@@ -161,5 +159,5 @@ func (h *NoteHandler) Delete(w http.ResponseWriter, r *http.Request) {
 func RespondJSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(data)
+	_ = json.NewEncoder(w).Encode(data)
 }

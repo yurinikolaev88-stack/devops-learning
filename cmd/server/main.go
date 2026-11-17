@@ -10,9 +10,11 @@ import (
 	"myapp/internal/service"
 	"net/http"
 	"os"
+	"time"
 )
 
 func main() {
+
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	slog.SetDefault(logger)
 
@@ -32,7 +34,7 @@ func main() {
 	// Добавляем корневой обработчик прямо здесь (до запуска сервера и на тот же mux),
 	// чтобы при запросе http://localhost:8080/ не было 404 ошибки
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("Hello from my Go backend!"))
+		_, _ = w.Write([]byte("Hello from my Go backend!"))
 	})
 
 	wMux := middleware.LoggingMiddleware(mux)
@@ -40,8 +42,27 @@ func main() {
 	fmt.Printf("Сервер запущен на %s\n", cfg.Port)
 
 	// ListenAndServe всегда идет в самом конце функции main, так как он блокирующий
-	err := http.ListenAndServe(cfg.Port, wMux)
+	//err := http.ListenAndServe(cfg.Port, wMux)
+	//if err != nil {
+	//	slog.Error("Критическая ошибка", "error", err)
+	//}
+
+	// Вместо этого:
+	// err := http.ListenAndServe(cfg.Port, wMux)
+
+	// Используй этот вариант:
+	srv := &http.Server{
+		Addr:         cfg.Port,
+		Handler:      wMux,
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		IdleTimeout:  120 * time.Second,
+	}
+
+	err := srv.ListenAndServe()
+
 	if err != nil {
 		slog.Error("Критическая ошибка", "error", err)
 	}
+
 }
