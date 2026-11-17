@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # Сервис базы данных
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: notEDB
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # Сервис твоего Go-приложения
+  app:
+    build: . # Указывает Docker Compose собирать образ из Dockerfile в этой же папке
+    container_name: go_backend
+    environment:
+      - DB_HOST=postgres     # Docker Compose автоматически резолвит имя сервиса в IP-адрес!
+      - DB_PORT=5432
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+      - DB_NAME=notEDB
+    ports:
+      - "8080:8080"
+    volumes:
+      - my_app_data:/app/data
+    restart: unless-stopped
+    depends_on:
+      - postgres             # Ждет старта базы данных перед запуском бэкенда
+
+# Именованные тома для сохранения данных на хосте
+volumes:
+  pg_data:
+  my_app_data:
