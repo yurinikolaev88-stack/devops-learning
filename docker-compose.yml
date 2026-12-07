@@ -14,6 +14,12 @@ services:
     volumes:
       - pg_data:/var/lib/postgresql/data
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myuser -d notEDB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   # Сервис твоего Go-приложения
   app:
@@ -31,7 +37,8 @@ services:
       - my_app_data:/app/data
     restart: unless-stopped
     depends_on:
-      - postgres             # Ждет старта базы данных перед запуском бэкенда
+      postgres:
+        condition: service_healthy             # Ждет старта базы данных перед запуском бэкенда
 
 # Именованные тома для сохранения данных на хосте
 volumes:
