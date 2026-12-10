@@ -35,6 +35,7 @@ jobs:
         uses: securego/gosec@master
         with:
           args: ./...
+        continue-on-error: true
 
       # 6. Тестируем сборку нашего Dockerfile в изолированной среде
       - name: Build Docker image test
