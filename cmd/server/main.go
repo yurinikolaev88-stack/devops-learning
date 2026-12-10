@@ -34,8 +34,12 @@ func main() {
 	// Добавляем корневой обработчик прямо здесь (до запуска сервера и на тот же mux),
 	// чтобы при запросе http://localhost:8080/ не было 404 ошибки
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("Hello from my Go backend!"))
-	})
+            fmt.Fprintf(w, "Host: %s\n", r.Host)
+            fmt.Fprintf(w, "RemoteAddr: %s\n", r.RemoteAddr)
+            fmt.Fprintf(w, "X-Real-IP: %s\n", r.Header.Get("X-Real-IP"))
+            fmt.Fprintf(w, "X-Forwarded-For: %s\n", r.Header.Get("X-Forwarded-For"))
+            fmt.Fprintf(w, "X-Forwarded-Proto: %s\n", r.Header.Get("X-Forwarded-Proto"))
+        })
 
 	wMux := middleware.LoggingMiddleware(mux)
 
