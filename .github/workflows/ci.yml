@@ -67,3 +67,28 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+  
+  deploy:
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+
+    steps:
+      - name: Pull Docker image
+        run: |
+          docker pull ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+      - name: Stop old container
+        run: |
+          docker stop myapp || true
+          docker rm myapp || true
+
+      - name: Start new container
+        run: |
+          docker run -d \
+            --name myapp \
+            --restart unless-stopped \
+            -p 8080:8080 \
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
+
